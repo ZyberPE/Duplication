@@ -9,6 +9,7 @@ use pocketmine\player\Player;
 use pocketmine\item\Item;
 use pocketmine\block\Chest;
 use pocketmine\block\TrappedChest;
+use pocketmine\block\tile\Chest as ChestTile;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 
@@ -18,7 +19,7 @@ class Main extends PluginBase implements Listener {
     private array $pendingDupes = [];
 
     public function onEnable(): void {
-        $this->getLogger()->info("DupePlugin v1.2 enabled!");
+        $this->getLogger()->info("DupePlugin v1.3 enabled!");
         $this->getServer()->getPluginManager()->registerEvents($this, $this);
     }
 
@@ -42,9 +43,7 @@ class Main extends PluginBase implements Listener {
                 return true;
             }
 
-            // Save inventory items for this player
             $this->pendingDupes[$sender->getName()] = $inventoryItems;
-
             $sender->sendMessage("§aClick a chest to duplicate your inventory into it!");
             return true;
         }
@@ -58,15 +57,13 @@ class Main extends PluginBase implements Listener {
 
         if(!isset($this->pendingDupes[$player->getName()])) return;
 
-        // Use instanceof instead of getId()
+        // Only trigger for chest or trapped chest
         if($block instanceof Chest || $block instanceof TrappedChest) {
-
             $tile = $block->getPosition()->getWorld()->getTile($block->getPosition());
 
-            if($tile instanceof \pocketmine\block\tile\Chest) {
+            if($tile instanceof ChestTile) {
                 $chestInventory = $tile->getInventory();
 
-                // Handles double chests automatically
                 foreach($this->pendingDupes[$player->getName()] as $item) {
                     $chestInventory->addItem($item->copy());
                 }

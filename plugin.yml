@@ -1,0 +1,13 @@
+name: DupePlugin
+version: 1.1.0
+api: 5.0.0
+main: DupePlugin\Main
+author: zyberpe
+commands:
+  dupe:
+    description: Duplicate your inventory into a chest
+    usage: "/dupe"
+permissions:
+  dupe.allowed:
+    description: Allows player to use /dupe
+    default: op

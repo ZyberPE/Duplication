@@ -7,8 +7,8 @@ use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\player\Player;
 use pocketmine\item\Item;
-use pocketmine\block\VanillaBlocks;
-use pocketmine\block\tile\Chest;
+use pocketmine\block\Chest;
+use pocketmine\block\TrappedChest;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 
@@ -18,7 +18,7 @@ class Main extends PluginBase implements Listener {
     private array $pendingDupes = [];
 
     public function onEnable(): void {
-        $this->getLogger()->info("DupePlugin v1.1 enabled!");
+        $this->getLogger()->info("DupePlugin v1.2 enabled!");
         $this->getServer()->getPluginManager()->registerEvents($this, $this);
     }
 
@@ -58,15 +58,15 @@ class Main extends PluginBase implements Listener {
 
         if(!isset($this->pendingDupes[$player->getName()])) return;
 
-        // Only allow duplication into regular or trapped chest
-        if($block->getId() === VanillaBlocks::CHEST()->getId() || $block->getId() === VanillaBlocks::TRAPPED_CHEST()->getId()) {
+        // Use instanceof instead of getId()
+        if($block instanceof Chest || $block instanceof TrappedChest) {
 
             $tile = $block->getPosition()->getWorld()->getTile($block->getPosition());
 
-            if($tile instanceof Chest) {
+            if($tile instanceof \pocketmine\block\tile\Chest) {
                 $chestInventory = $tile->getInventory();
 
-                // Automatically handles double chests
+                // Handles double chests automatically
                 foreach($this->pendingDupes[$player->getName()] as $item) {
                     $chestInventory->addItem($item->copy());
                 }

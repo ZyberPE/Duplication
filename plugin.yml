@@ -13,4 +13,4 @@ commands:
 permissions:
   dupe.allowed:
     description: Allows player to use /dupe
-    default: op
+    default: true
